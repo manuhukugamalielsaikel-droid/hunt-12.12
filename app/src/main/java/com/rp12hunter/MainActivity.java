@@ -1,34 +1,76 @@
 
-name: Build Rp12 Hunter APK
+package com.rp12hunter;
 
-on:
-  workflow_dispatch:
-  push:
-    branches:
-      - main
+import android.app.Activity;
+import android.os.Bundle;
+import android.graphics.Color;
+import android.view.Gravity;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Button;
+import android.widget.Toast;
+import android.content.Intent;
+import android.content.pm.PackageManager;
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
+public class MainActivity extends Activity {
 
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+    private LinearLayout layout;
 
-      - name: Setup JDK
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
+        layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        layout.setPadding(32, 48, 32, 32);
+        layout.setBackgroundColor(Color.rgb(18, 18, 24));
 
-      - name: Build APK
-        run: gradle assembleDebug
+        TextView title = new TextView(this);
+        title.setText("RP12 HUNTER PRO");
+        title.setTextSize(27);
+        title.setTextColor(Color.WHITE);
+        title.setGravity(Gravity.CENTER);
+        layout.addView(title);
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: Rp12-Hunter-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+        TextView status = new TextView(this);
+        status.setText(
+            "\nSISTEM SIAP\n\nAndroid 14 Compatible\n\nPromo Monitoring Dashboard"
+        );
+        status.setTextSize(16);
+        status.setTextColor(Color.LTGRAY);
+        status.setGravity(Gravity.CENTER);
+        layout.addView(status);
+
+        addButton("TES KESIAPAN", "Perangkat siap diperiksa.");
+        addButton("CEK KONEKSI", "Silakan periksa koneksi internet.");
+        addButton("PENGINGAT PROMO", "Pengingat promo siap digunakan.");
+
+        Button shopeeButton = new Button(this);
+        shopeeButton.setText("BUKA SHOPEE");
+        shopeeButton.setOnClickListener(v -> {
+            Intent intent = getPackageManager()
+                .getLaunchIntentForPackage("com.shopee.id");
+
+            if (intent != null) {
+                startActivity(intent);
+            } else {
+                Toast.makeText(this,
+                    "Aplikasi Shopee belum ditemukan.",
+                    Toast.LENGTH_SHORT).show();
+            }
+        });
+        layout.addView(shopeeButton);
+
+        setContentView(layout);
+    }
+
+    private void addButton(String name, String message) {
+        Button button = new Button(this);
+        button.setText(name);
+        button.setOnClickListener(v ->
+            Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+        );
+        layout.addView(button);
+    }
+}
+
